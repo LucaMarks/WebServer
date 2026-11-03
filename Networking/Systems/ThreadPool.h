@@ -24,12 +24,16 @@ typedef struct ThreadPool {
     pthread_mutex_t lock;
     pthread_cond_t signal;
 
+    // Takes ownership of the job. Do not submit work during destruction.
     void (*addWork)(struct ThreadPool *threadPool, ThreadJob *threadJob);
 }ThreadPool;
 
-ThreadPool threadPoolConstructor(int numThreads);
-ThreadJob threadJobConstructor(void *(*job)(void *arg), void *arg);
+ThreadPool *threadPoolConstructor(int numThreads);
+ThreadJob *threadJobConstructor(void *(*job)(void *arg), void *arg);
+// Frees the job only; the callback/caller owns arg.
+void threadJobDestructor(ThreadJob *threadJob);
 
+// Finishes queued jobs and joins workers before freeing the pool.
 void threadPoolDestructor(ThreadPool *);
 
 #endif //HTTPSERVER_THREADPOOL_H

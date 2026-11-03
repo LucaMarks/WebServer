@@ -10,7 +10,6 @@
 #include <netinet/in.h>
 #endif
 
-
 typedef struct Server {
     int domain;
     int protocol;
@@ -28,5 +27,6 @@ typedef struct Server {
 }Server;
 
 struct Server serverConstructor(int domain, int service, int protocol, int port, u_long interface, int backlog /*void(*launch)(Server *server)*/);
+
 
 #endif

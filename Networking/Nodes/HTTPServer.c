@@ -8,7 +8,7 @@
 #include "../Systems/ThreadPool.h"
 
 HTTPServer httpServerConstructor();
-void registerRoutes(struct HTTPServer *server, void (*routeFunction)(struct HTTPServer *server, HTTPRequest *request), char *uri, int numMethods, ...);
+void registerRoutes(struct HTTPServer *server, char *(*routeFunction)(struct HTTPServer *server, HTTPRequest *request), char *uri, int numMethods, ...);
 
 //since this is a prototype, function names are not necessary
 void launch(HTTPServer *);
@@ -30,30 +30,39 @@ HTTPServer httpServerConstructor() {
 }
 
 
-void registerRoutes(struct HTTPServer *server, void (*routeFunction)(struct HTTPServer *server, HTTPRequest *request), char *uri, int numMethods, ...) {
+void registerRoutes(struct HTTPServer *server, char *(*routeFunction)(struct HTTPServer *server, HTTPRequest *request), char *uri, int numMethods, ...) {
     Route route;
     va_list methods;
     va_start(methods, numMethods);
     for (int i = 0; i < numMethods; i++){
         route.methods[i] = va_arg(methods, int);
     }
+
+    char buffer[strlen(uri)];
+    route.uri = buffer;
     strcpy(route.uri, uri);
     route.routeFunction = &routeFunction;
 
     (*server).routes.insert(&server->routes, uri, sizeof(char[strlen(uri)]), &route, sizeof(route));
 
+    va_end(methods);
 }
 
 void launch(HTTPServer *server) {
-    ThreadPool threadPool = threadPoolConstructor(20);
+    ThreadPool *threadPool = threadPoolConstructor(20);
     struct sockaddr *sockaddr = (struct sockaddr*)&server->server.address;
     unsigned long addrLen = sizeof(server->server.address);
     while (1) {
         ClientServer *clientServer = malloc(sizeof(ClientServer));
         (*clientServer).client = accept(server->server.socket, sockaddr, (socklen_t*)addrLen);
         (*clientServer).server = server;
-        ThreadJob job = threadJobConstructor(handler, clientServer);
-        threadPool.addWork(&threadPool, &job);
+        ThreadJob *job = threadJobConstructor(handler, clientServer);
+        if (job == NULL) {
+            closesocket(clientServer->client);
+            free(clientServer);
+            continue;
+        }
+        threadPool->addWork(threadPool, job);
     }
 
 }
@@ -67,9 +76,6 @@ void *handler(void *arg) {
     // ClientServer clientServer = *(ClientServer*)arg;
     ClientServer *clientServer = (ClientServer*)arg;
 
-    //this is freaky ngl. I 'C' y C is unsafe
-    free(arg);
-
     char requestString[30000];
     read(clientServer->client, &requestString, sizeof(requestString));
     HTTPRequest request = httpRequestConstructor(requestString);
@@ -81,6 +87,31 @@ void *handler(void *arg) {
     free(arg);//could also write free(clientServer) -> they have the same functionality
     return NULL;
 }
+
+char *renderTemplate(int numTemplates, ...) {
+
+    //each file can be up to 30000 bytes
+    char *buff = malloc(30000);
+    int buffPos = 0;
+    char c;
+    FILE *file;
+
+    va_list args;
+    va_start(args, numTemplates);
+    for (int i = 0; i < numTemplates; i++) {
+        char *path = va_arg(args, char*);
+        file = fopen(path, "r");
+        //fgetc -> reads the fil character by character
+        while((c = fgetc(file)) != EOF) {
+            buff[buffPos] = c;
+            buffPos++;
+        }
+    }
+    va_end(args);
+    return buff;
+}
+
+
 
 
 

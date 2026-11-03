@@ -9,35 +9,35 @@ void extractRequestLineFields(HTTPRequest *request, char *requestLine);
 void extractHeaderFields(HTTPRequest *request, char *headerFields);
 void extractBody(HTTPRequest *request, char *body);
 
-int methodSelect(char *method) {
-    if (strcmp(method, "GET") == 0) {
-        return HTTP_GET;
-    }
-    else if (strcmp(method, "POST") == 0) {
-        return HTTP_POST;
-    }
-    else if (strcmp(method, "PUT") == 0) {
-        return HTTP_PUT;
-    }
-    else if (strcmp(method, "HEAD") == 0) {
-        return HTTP_HEAD;
-    }
-    else if (strcmp(method, "PATCH") == 0) {
-        return HTTP_PATCH;
-    }
-    else if (strcmp(method, "DELETE") == 0) {
-        return HTTP_DELETE;
-    }
-    else if (strcmp(method, "CONNECT") == 0) {
-        return HTTP_CONNECT;
-    }
-    else if (strcmp(method, "OPTIONS") == 0) {
-        return HTTP_OPTIONS;
-    }
-    else if (strcmp(method, "TRACE") == 0) {
-        return HTTP_TRACE;
-    }
-}
+// int methodSelect(char *method) {
+//     if (strcmp(method, "GET") == 0) {
+//         return HTTP_GET;
+//     }
+//     else if (strcmp(method, "POST") == 0) {
+//         return HTTP_POST;
+//     }
+//     else if (strcmp(method, "PUT") == 0) {
+//         return HTTP_PUT;
+//     }
+//     else if (strcmp(method, "HEAD") == 0) {
+//         return HTTP_HEAD;
+//     }
+//     else if (strcmp(method, "PATCH") == 0) {
+//         return HTTP_PATCH;
+//     }
+//     else if (strcmp(method, "DELETE") == 0) {
+//         return HTTP_DELETE;
+//     }
+//     else if (strcmp(method, "CONNECT") == 0) {
+//         return HTTP_CONNECT;
+//     }
+//     else if (strcmp(method, "OPTIONS") == 0) {
+//         return HTTP_OPTIONS;
+//     }
+//     else if (strcmp(method, "TRACE") == 0) {
+//         return HTTP_TRACE;
+//     }
+// }
 
 HTTPRequest httpRequestConstructor(char *requestString) {
 
