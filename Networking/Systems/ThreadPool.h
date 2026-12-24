@@ -29,7 +29,8 @@ typedef struct ThreadPool {
 }ThreadPool;
 
 ThreadPool *threadPoolConstructor(int numThreads);
-ThreadJob *threadJobConstructor(void *(*job)(void *arg), void *arg);
+//                                  a function locally called job that returns void and takes in *arg as a void type
+    ThreadJob *threadJobConstructor(void *(*job)(void *arg), void *arg);
 // Frees the job only; the callback/caller owns arg.
 void threadJobDestructor(ThreadJob *threadJob);
 

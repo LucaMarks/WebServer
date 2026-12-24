@@ -45,14 +45,17 @@ HTTPRequest httpRequestConstructor(char *requestString) {
     strcpy(requested, requestString);
 
     for (int i = 0; i < strlen(requested) -1; i++) {
-        if (requested[i] == '\n' && requested[i + 1] == '\n') {
-            requested[i+1] = '|';
+        if (requested[i]+requested[i+1]+requested[i+2]+requested[i+3] == '\r\n\r\n') {
+            requested[i+3] = '|';
         }
+        // if (requested[i] == '\n' && requested[i + 1] == '\n') {
+            // requested[i+1] = '|';
+        // }
     }
 
     char *requestLine = strtok(requested, "\n");
     char *headerFields = strtok(NULL, "|");
-   char *body = strtok(NULL, "|");
+    char *body = strtok(NULL, "|");
 
     HTTPRequest request;
 
@@ -69,7 +72,7 @@ HTTPRequest httpRequestConstructor(char *requestString) {
 
 void extractRequestLineFields(HTTPRequest *request, char *requestLine) {
     //copy the string literal into a local instance
-    char fields[strlen(requestLine)];
+    char fields[strlen(requestLine) + 1];
     strcpy(fields, requestLine);
 
     //separate the string on spaces for each section
@@ -80,9 +83,9 @@ void extractRequestLineFields(HTTPRequest *request, char *requestLine) {
     //insert the results into the request object as a dictionary
 
     struct Dictionary requestLineDict = dictionary_constructor(compare_string_keys);
-    requestLineDict.insert(&requestLineDict, "method", sizeof("method"), method, sizeof(char[strlen(method)]));
-    requestLineDict.insert(&requestLineDict, "uri", sizeof("uri"), uri, sizeof(char[strlen(uri)]));
-    requestLineDict.insert(&requestLineDict, "httpVersion", sizeof("httpVersion"), httpVersion, sizeof(char[strlen(httpVersion)]));
+    requestLineDict.insert(&requestLineDict, "method", sizeof("method"), method, strlen(method)+1);
+    requestLineDict.insert(&requestLineDict, "uri", sizeof("uri"), uri, strlen(uri)+1);
+    requestLineDict.insert(&requestLineDict, "httpVersion", sizeof("httpVersion"), httpVersion, strlen(httpVersion)+1);
 
     //save the dictionary to the request object
     (*request).requestLine = requestLineDict;

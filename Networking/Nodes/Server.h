@@ -20,7 +20,7 @@ typedef struct Server {
 
     struct sockaddr_in address;
 
-    int socket;
+    SOCKET socket;
 
     // void (*launch)(struct Server *server);
 
