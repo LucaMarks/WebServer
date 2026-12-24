@@ -57,7 +57,11 @@ void launch(HTTPServer *server) {
     unsigned long addrLen = sizeof(server->server.address);
     while (1) {
         ClientServer *clientServer = malloc(sizeof(ClientServer));
-        (*clientServer).client = accept(server->server.socket, sockaddr, (socklen_t*)addrLen);
+        printf("=====Waiting=====\n");
+        (*clientServer).client = accept(server->server.socket, /*sockaddr*/NULL, /*(socklen_t*)addrLen*/NULL);
+        if (clientServer->client == INVALID_SOCKET ) {
+            fprintf(stderr, "accept failed: %d\n", WSAGetLastError());
+        }
         (*clientServer).server = server;
         ThreadJob *job = threadJobConstructor(handler, clientServer);
         if (job == NULL) {
@@ -92,7 +96,20 @@ void *handler(void *arg) {
     requestString[n] = '\0';
     HTTPRequest request = httpRequestConstructor(requestString);
     char *uri = request.requestLine.search(&request.requestLine, "uri", sizeof("uri"));
-    Route *route = clientServer->server->routes.search(&clientServer->server->routes, uri, sizeof(char[strlen(uri)]));
+    Route *route = clientServer->server->routes.search(&clientServer->server->routes, uri, sizeof(uri)+1);
+    if (route == NULL) {
+        char response[] =
+            "HTTP/1.1 404 URI Not Found\r\n"
+            "Content-Type: text/html\r\n"
+            "Connection: close\r\n"
+            "\r\n";
+
+        sendAll(clientServer->client, response, sizeof(response) -1);
+        closesocket(clientServer->client);
+        free(clientServer);
+        return NULL;
+    }
+
 
     char *resp = route->routeFunction(clientServer->server, &request);
     const char *body = resp ? resp : "Could not load the page (HTTPServer.c -> handler(void *arg).";
@@ -113,7 +130,8 @@ void *handler(void *arg) {
         }
     }
 
-    send(clientServer->client, resp, sizeof(char[strlen(resp)]), 0);
+    // send(clientServer->client, resp, sizeof(char[strlen(resp)]), 0);
+    closesocket(clientServer->client);
     free(resp);
     free(arg);//could also write free(clientServer) -> they have the same functionality
     return NULL;
