@@ -30,8 +30,8 @@ void err_n_die(const char *fmg, ...){
 
     errno_save = errno;
 
-    va_start(ap, fmt);
-    vfprintf(stdout, fmt, ap);
+    va_start(ap, fmg);
+    vfprintf(stdout, fmg, ap);
     fprintf(stdout, "\n");
     fflush(stdout);
 
