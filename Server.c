@@ -1,6 +1,8 @@
 #include "MainHeader.h"
 #include "Server.h"
 
+#include <stdint.h>
+
 #define SERVER_PORT 18000
 
 #define MAXLINE 4096
@@ -11,8 +13,8 @@ void launch(int argc, char **argv){
 
     int listenfd, connfd, n;
     struct sockaddr_in servaddr;
-    uin8_t buff[MAXLINE+1];
-    uin8_t recvLine[MAXLINE+1];
+    uint8_t buff[MAXLINE+1];
+    uint8_t recvLine[MAXLINE+1];
 
     //client socket
     if ((listenfd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
