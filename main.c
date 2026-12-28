@@ -2,6 +2,6 @@
 #include "MainHeader.h"
 
 int main(int argc, char **argv) {
-    launch();
+    launch(argc, argv);
     return 0;
 }
